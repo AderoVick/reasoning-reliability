@@ -9,7 +9,7 @@ description = "Measure how often AI reasoning is wrong when the final answer is 
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Victor Odhiambo" }]
+authors = [{ name = "Victor Odhiambo Adero" }]
 keywords = ["AI evaluation", "chain of thought", "process supervision", "latent class models", "two-phase sampling"]
 dependencies = [
   "numpy>=1.26",

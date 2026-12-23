@@ -4,7 +4,7 @@
 
 **How often do correct answers rest on invalid reasoning, and how do you measure it without labelling everything?**
 
-Working paper, open-source toolkit (`stepaudit`) and live demo by [Victor Odhiambo](https://aderovick.github.io/portfolio/).
+Working paper, open-source toolkit (`stepaudit`) and live demo by [Victor Odhiambo Adero](https://aderovick.github.io/portfolio/).
 
 * Working paper DOI: [10.5281/zenodo.25578292](https://doi.org/10.5281/zenodo.25578292)
 * Website and demo: <https://aderovick.github.io/reasoning-reliability/>
@@ -84,7 +84,7 @@ The problems, reasoners and verifiers are simulated so that the truth is known e
 
 ```bibtex
 @techreport{odhiambo2026reasoning,
-  author      = {Odhiambo, Victor},
+  author      = {Adero, Victor Odhiambo},
   title       = {Right answer, wrong reasoning: estimating how often correct
                  answers rest on invalid reasoning, with imperfect verifiers
                  and a small expert audit},

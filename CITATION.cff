@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this software or its findings, please cite it as below."
 title: "Right answer, wrong reasoning: estimating how often correct answers rest on invalid reasoning, with imperfect verifiers and a small expert audit"
 authors:
-  - family-names: Odhiambo
-    given-names: Victor
+  - family-names: Adero
+    given-names: Victor Odhiambo
 version: 1.0.0
 date-released: 2026-12-23
 license: MIT
@@ -15,8 +15,8 @@ preferred-citation:
   license: CC-BY-4.0
   title: "Right answer, wrong reasoning: estimating how often correct answers rest on invalid reasoning, with imperfect verifiers and a small expert audit"
   authors:
-    - family-names: Odhiambo
-      given-names: Victor
+    - family-names: Adero
+      given-names: Victor Odhiambo
   year: 2026
   institution:
     name: "AderoVick working papers"

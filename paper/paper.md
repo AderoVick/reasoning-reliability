@@ -1,12 +1,12 @@
 ---
 title: "Right answer, wrong reasoning"
-author: Victor Odhiambo
+author: Victor Odhiambo Adero
 date: 23 December 2026
 ---
 
 # Right answer, wrong reasoning: estimating how often correct answers rest on invalid reasoning, with imperfect verifiers and a small expert audit
 
-**Victor Odhiambo**, independent statistician, Nanyuki, Kenya · Working paper, 23 December 2026 · [DOI 10.5281/zenodo.25578292](https://doi.org/10.5281/zenodo.25578292) · [Code and data](https://github.com/AderoVick/reasoning-reliability)
+**Victor Odhiambo Adero**, independent statistician, Nanyuki, Kenya · Working paper, 23 December 2026 · [DOI 10.5281/zenodo.25578292](https://doi.org/10.5281/zenodo.25578292) · [Code and data](https://github.com/AderoVick/reasoning-reliability)
 
 ## Abstract
 

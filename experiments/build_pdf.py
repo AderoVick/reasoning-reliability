@@ -25,7 +25,7 @@ DOCS = ROOT / "docs"
 METADATA = {
     "/Title": "Right answer, wrong reasoning: estimating how often correct answers "
               "rest on invalid reasoning, with imperfect verifiers and a small expert audit",
-    "/Author": "Victor Odhiambo",
+    "/Author": "Victor Odhiambo Adero",
     "/Subject": "Working paper, 23 December 2026. DOI 10.5281/zenodo.25578292",
     "/Keywords": "AI evaluation; chain of thought; process supervision; latent class models; "
                  "misclassification; two-phase sampling; Neyman allocation; Monte Carlo",
