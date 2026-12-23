@@ -1,0 +1,8 @@
+<ol class="recs">
+  <li><b>Report the invalid share among correct answers, with an interval, beside accuracy.</b> Accuracy exceeded the share of problems solved with valid reasoning by up to {{gap_max}} points here, and the gap grew with problem length.</li>
+  <li><b>Do not rank models by a verifier's flag rate.</b> Its bias depends on the model being scored, so it distorts comparisons.</li>
+  <li><b>Treat a latent class model of verifiers as a diagnostic, not the estimate.</b> With three verifiers it fits any data exactly, so it cannot warn you when their errors are dependent.</li>
+  <li><b>Measure with a two-phase audit.</b> Run inexpensive verifiers on every correct answer, group answers by how many verifiers flag them, and have an expert check a stratified sample. The verifiers only decide where the expert looks, so the estimate stays unbiased. With the model-guided design, 100 checks beat 400 random ones for every reasoner ({{brmse_two_phase_neyman_100_recall}} against {{brmse_audit_srs_400_recall}} root mean squared error for the recall-prone reasoner).</li>
+  <li><b>Choose verifiers for different blind spots.</b> Dependence between verifiers is what breaks label-free methods.</li>
+  <li><b>Ask models to write their working one step per line.</b> An exact checker then verifies arithmetic and grounding for free.</li>
+</ol>

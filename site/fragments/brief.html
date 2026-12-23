@@ -1,0 +1,42 @@
+<h2>The problem</h2>
+<p>Reasoning benchmarks score the final answer. Teams that train or buy reasoning models increasingly rely on the <em>working</em>: to grade it, to train on it, or to trust a model in settings where a right answer reached the wrong way is a liability. A correct answer does not establish valid working. Errors cancel out, wrong chains land on the right option, and recalled answers get a chain bent to fit.</p>
+<p>The usual shortcuts do not measure this reliably. Treating a model-based judge's flags as the truth is biased, and the bias depends on which model is being scored. Label-free statistical corrections assume the verifiers err independently. When they share blind spots, as real verifiers do, those corrections understate the problem, and nothing in the data warns you.</p>
+
+<h2>What the evidence shows</h2>
+<p>From a simulation study with known ground truth ({{reps}} evaluation sets of {{items}} problems per setting):</p>
+<ul>
+  <li>Reasoners with {{acc_careful}}, {{acc_recall}} and {{acc_sloppy}} accuracy had {{theta_careful}}, {{theta_recall}} and {{theta_sloppy}} of their correct answers resting on invalid reasoning. The share grew three- to fourfold from three-step to eight-step problems.</li>
+  <li>A judge-style verifier's scores made one reasoner look {{judge_ratio}} times as error-prone as another; the true ratio was {{true_ratio}}.</li>
+  <li>A latent class model of three verifiers understated the invalid share by up to {{lc_rel_max}} of its value when the verifiers shared blind spots. Its 95% intervals then covered the truth in only {{cov_latent_class_real_sloppy}} of replicates.</li>
+  <li>A <strong>two-phase audit</strong> was unbiased in every setting. With 100 expert-checked answers it was more accurate than a random audit of 400. At 150 checked answers its intervals were {{width_ratio_min}}–{{width_ratio_max}} times narrower than a random audit's.</li>
+</ul>
+<figure class="figure">
+  <img src="figures/fig4_audit_budget.png" alt="Line charts of mean 95 percent interval width against the number of audited answers: the two-phase designs are far narrower than a simple random audit at every size." loading="lazy">
+  <figcaption><b>What an audit buys.</b> Mean width of the 95% interval against the number of answers an expert checks.</figcaption>
+</figure>
+
+<h2>The method in one paragraph</h2>
+<p>Run inexpensive verifiers (an exact step checker, a model-based judge, an independent re-solution) on every correct answer. Group the answers by how many verifiers flag them. An expert then checks a small stratified sample, checking a larger share of the answers on which the verifiers disagree. The estimate is a stratified survey estimator with a confidence interval. It is unbiased however wrong the verifiers are, because they only decide where the expert looks. The verifiers buy precision; the expert supplies the truth.</p>
+
+<h2>What is available now</h2>
+<ul>
+  <li><b>An open-source toolkit</b> (<code>stepaudit</code>, MIT licence): exact step checker, latent class models, two-phase audit design and sizing, with tests and a reproducible study. <a href="{{repo_url}}">Code on GitHub</a>.</li>
+  <li><b>A working paper</b> with methods, full results, recommendations and limitations: <a href="paper.html">read online</a> or <a href="paper.pdf">download the PDF</a>.</li>
+  <li><b>A live demo</b>: check a written solution step by step, see how the gap behaves, and size an audit. <a href="./#demo">Try it</a>.</li>
+</ul>
+
+<h2>How a reasoning audit runs</h2>
+<ol class="recs">
+  <li><b>Scope.</b> Agree the benchmark, the definition of valid working and who the expert reviewers are.</li>
+  <li><b>Verify.</b> Run the verifiers on every correct answer and build the flag strata.</li>
+  <li><b>Size and sample.</b> Choose the margin of error, size the audit and draw the stratified sample.</li>
+  <li><b>Review.</b> Experts check the sampled answers; a double-coded subsample measures their own agreement.</li>
+  <li><b>Report.</b> Accuracy and the invalid share among correct answers, with intervals, by problem length and format. The verifiers are scored against the audit, so the next audit can be smaller.</li>
+</ol>
+
+<h2>Next steps in the research</h2>
+<ul>
+  <li>Apply the audit to the written working of real models on public reasoning benchmarks.</li>
+  <li>Extend the checker and the design to proofs and open-ended reasoning, where validity is a judgement and expert disagreement must be modelled.</li>
+  <li>Sharper intervals for small audits, and sequential audits that stop as soon as the target precision is reached.</li>
+</ul>

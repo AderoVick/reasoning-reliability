@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reasoning audits for AI evaluation: a brief for evaluation teams | Victor Odhiambo</title>
+  <meta name="description" content="A one-page brief: why final-answer accuracy hides invalid reasoning, why verifier scores alone misstate it, and how a small two-phase expert audit measures it with valid confidence intervals. Open-source toolkit and evidence from a 1,000-replicate simulation study.">
+  <meta name="author" content="Victor Odhiambo">
+  <link rel="canonical" href="https://aderovick.github.io/reasoning-reliability/brief.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Reasoning audits for AI evaluation">
+  <meta property="og:url" content="https://aderovick.github.io/reasoning-reliability/brief.html">
+  <meta property="og:image" content="https://aderovick.github.io/reasoning-reliability/figures/fig4_audit_budget.png">
+  <link rel="icon" href="https://aderovick.github.io/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<nav class="top" aria-label="Site">
+  <div class="wide">
+    <a href="https://aderovick.github.io/">AderoVick · Victor Odhiambo</a>
+    <div class="links"><a href="./">Overview</a><a href="./#demo">Demo</a><a href="paper.html">Paper</a><a href="paper.pdf">PDF</a><a href="https://github.com/AderoVick/reasoning-reliability">Code</a></div>
+  </div>
+</nav>
+<main>
+  <header class="paper wrap">
+    <div class="kicker">Brief for evaluation teams</div>
+    <h1>Reasoning audits: measure how often correct answers rest on invalid reasoning</h1>
+    <div class="meta">From the working paper <a href="paper.html"><em>Right answer, wrong reasoning</em></a> by <a href="https://aderovick.github.io/portfolio/">Victor Odhiambo</a>, with its open-source toolkit.</div>
+  </header>
+
+  <section class="wrap">
+    <h2>The problem</h2>
+<p>Reasoning benchmarks score the final answer. Teams that train or buy reasoning models increasingly rely on the <em>working</em>: to grade it, to train on it, or to trust a model in settings where a right answer reached the wrong way is a liability. A correct answer does not establish valid working. Errors cancel out, wrong chains land on the right option, and recalled answers get a chain bent to fit.</p>
+<p>The usual shortcuts do not measure this reliably. Treating a model-based judge's flags as the truth is biased, and the bias depends on which model is being scored. Label-free statistical corrections assume the verifiers err independently. When they share blind spots, as real verifiers do, those corrections understate the problem, and nothing in the data warns you.</p>
+
+<h2>What the evidence shows</h2>
+<p>From a simulation study with known ground truth (1000 evaluation sets of 2,000 problems per setting):</p>
+<ul>
+  <li>Reasoners with 92.7%, 87.8% and 83.3% accuracy had 6.4%, 16.3% and 25.6% of their correct answers resting on invalid reasoning. The share grew three- to fourfold from three-step to eight-step problems.</li>
+  <li>A judge-style verifier's scores made one reasoner look 2.1 times as error-prone as another; the true ratio was 4.1.</li>
+  <li>A latent class model of three verifiers understated the invalid share by up to 10.4% of its value when the verifiers shared blind spots. Its 95% intervals then covered the truth in only 41.6% of replicates.</li>
+  <li>A <strong>two-phase audit</strong> was unbiased in every setting. With 100 expert-checked answers it was more accurate than a random audit of 400. At 150 checked answers its intervals were 2.1–2.4 times narrower than a random audit's.</li>
+</ul>
+<figure class="figure">
+  <img src="figures/fig4_audit_budget.png" alt="Line charts of mean 95 percent interval width against the number of audited answers: the two-phase designs are far narrower than a simple random audit at every size." loading="lazy">
+  <figcaption><b>What an audit buys.</b> Mean width of the 95% interval against the number of answers an expert checks.</figcaption>
+</figure>
+
+<h2>The method in one paragraph</h2>
+<p>Run inexpensive verifiers (an exact step checker, a model-based judge, an independent re-solution) on every correct answer. Group the answers by how many verifiers flag them. An expert then checks a small stratified sample, checking a larger share of the answers on which the verifiers disagree. The estimate is a stratified survey estimator with a confidence interval. It is unbiased however wrong the verifiers are, because they only decide where the expert looks. The verifiers buy precision; the expert supplies the truth.</p>
+
+<h2>What is available now</h2>
+<ul>
+  <li><b>An open-source toolkit</b> (<code>stepaudit</code>, MIT licence): exact step checker, latent class models, two-phase audit design and sizing, with tests and a reproducible study. <a href="https://github.com/AderoVick/reasoning-reliability">Code on GitHub</a>.</li>
+  <li><b>A working paper</b> with methods, full results, recommendations and limitations: <a href="paper.html">read online</a> or <a href="paper.pdf">download the PDF</a>.</li>
+  <li><b>A live demo</b>: check a written solution step by step, see how the gap behaves, and size an audit. <a href="./#demo">Try it</a>.</li>
+</ul>
+
+<h2>How a reasoning audit runs</h2>
+<ol class="recs">
+  <li><b>Scope.</b> Agree the benchmark, the definition of valid working and who the expert reviewers are.</li>
+  <li><b>Verify.</b> Run the verifiers on every correct answer and build the flag strata.</li>
+  <li><b>Size and sample.</b> Choose the margin of error, size the audit and draw the stratified sample.</li>
+  <li><b>Review.</b> Experts check the sampled answers; a double-coded subsample measures their own agreement.</li>
+  <li><b>Report.</b> Accuracy and the invalid share among correct answers, with intervals, by problem length and format. The verifiers are scored against the audit, so the next audit can be smaller.</li>
+</ol>
+
+<h2>Next steps in the research</h2>
+<ul>
+  <li>Apply the audit to the written working of real models on public reasoning benchmarks.</li>
+  <li>Extend the checker and the design to proofs and open-ended reasoning, where validity is a judgement and expert disagreement must be modelled.</li>
+  <li>Sharper intervals for small audits, and sequential audits that stop as soon as the target precision is reached.</li>
+</ul>
+
+
+    <div class="cta">
+      <p><strong>Talk about a reasoning audit for your benchmark.</strong> Contact details are on <a href="https://aderovick.github.io/#contact">aderovick.github.io</a>; background on the <a href="https://aderovick.github.io/portfolio/">portfolio</a>.</p>
+      <p class="sans" style="color:var(--ink-2);font-size:.86rem;margin-top:.6rem">Every number on this page comes from the simulation study in the paper. The study uses simulated reasoners and verifiers whose errors are known by construction; how large the gap is for a particular model has to be measured on that model's own outputs, which is what an audit does.</p>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">© 2026 <a href="https://aderovick.github.io/portfolio/">Victor Odhiambo</a>. Text CC BY 4.0, code MIT. · <a href="https://github.com/AderoVick/reasoning-reliability">Source</a></div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+ "planner": {
+  "counts": [
+   1278,
+   224,
+   104,
+   147
+  ],
+  "p": [
+   0.01,
+   0.16,
+   0.91,
+   1.0
+  ],
+  "source": "recall reasoner, realistic verifiers, 20000 problems, seed 20261223"
+ }
+}

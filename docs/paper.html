@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paper: right answer, wrong reasoning | Victor Odhiambo</title>
+  <meta name="description" content="Benchmarks score final answers, but a correct answer can rest on invalid reasoning: errors that cancel out, a wrong chain that lands on the right option, or a recalled answer with a chain bent to fit. I treat the share of correct answers that rest on invalid reasoning, \theta, as a quantity to be es">
+  <meta name="author" content="Victor Odhiambo">
+  <link rel="canonical" href="https://aderovick.github.io/reasoning-reliability/paper.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Right answer, wrong reasoning: estimating how often correct answers rest on invalid reasoning">
+  <meta property="og:url" content="https://aderovick.github.io/reasoning-reliability/paper.html">
+  <meta property="og:image" content="https://aderovick.github.io/reasoning-reliability/figures/fig1_reliability_gap.png">
+  <meta name="citation_title" content="Right answer, wrong reasoning: estimating how often correct answers rest on invalid reasoning, with imperfect verifiers and a small expert audit">
+  <meta name="citation_author" content="Odhiambo, Victor">
+  <meta name="citation_publication_date" content="2026/12/23">
+  <meta name="citation_technical_report_institution" content="AderoVick working papers">
+  <meta name="citation_language" content="en">
+  <meta name="citation_abstract_html_url" content="https://aderovick.github.io/reasoning-reliability/">
+  <meta name="citation_fulltext_html_url" content="https://aderovick.github.io/reasoning-reliability/paper.html">
+  <meta name="citation_pdf_url" content="https://aderovick.github.io/reasoning-reliability/paper.pdf">
+  <link rel="alternate" type="application/pdf" href="paper.pdf" title="PDF version">
+  <link rel="icon" href="https://aderovick.github.io/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ScholarlyArticle",
+    "@id": "https://aderovick.github.io/reasoning-reliability/#paper",
+    "headline": "Right answer, wrong reasoning: estimating how often correct answers rest on invalid reasoning, with imperfect verifiers and a small expert audit",
+    "author": {"@type": "Person", "@id": "https://aderovick.github.io/portfolio/#victor", "name": "Victor Odhiambo", "url": "https://aderovick.github.io/portfolio/"},
+    "datePublished": "2026-12-23",
+    "url": "https://aderovick.github.io/reasoning-reliability/",
+    "inLanguage": "en"
+  }
+  </script>
+  <script>
+    window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] }, svg: { fontCache: "global" } };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+<nav class="top" aria-label="Site">
+  <div class="wide">
+    <a href="https://aderovick.github.io/">AderoVick · Victor Odhiambo</a>
+    <div class="links"><a href="./">Overview</a><a href="./#demo">Demo</a><a href="paper.pdf">PDF</a><a href="brief.html">For evaluation teams</a><a href="https://github.com/AderoVick/reasoning-reliability">Code</a><a href="https://aderovick.github.io/research/">All research</a></div>
+  </div>
+</nav>
+<main class="wrap">
+  <article class="paper-body">
+<h1 id="right-answer-wrong-reasoning-estimating-how-often-correct-answers-rest-on-invalid-reasoning-with-imperfect-verifiers-and-a-small-expert-audit">Right answer, wrong reasoning: estimating how often correct answers rest on invalid reasoning, with imperfect verifiers and a small expert audit</h1>
+<p><strong>Victor Odhiambo</strong>, independent statistician, Nanyuki, Kenya · Working paper, 23 December 2026 · Code and data: <a href="https://github.com/AderoVick/reasoning-reliability">https://github.com/AderoVick/reasoning-reliability</a></p>
+<h2 id="abstract">Abstract</h2>
+<p>Benchmarks score final answers, but a correct answer can rest on invalid reasoning: errors that cancel out, a wrong chain that lands on the right option, or a recalled answer with a chain bent to fit. I treat the share of correct answers that rest on invalid reasoning, \(\theta\), as a quantity to be estimated. Imperfect verifiers act as noisy diagnostic tests, and an expert who can check only a few answers is the reference standard. The study uses procedurally generated problems, simulated reasoners whose every error is known, an exact step checker and three simulated verifiers. A Monte Carlo study with 1,000 replicates per setting compares ten estimators. For three reasoners with accuracy between 83% and 93%, \(\theta\) ranged from 6.4% to 25.6% and grew three- to fourfold from three-step to eight-step problems. Verifier flag rates taken at face value were biased in directions that depended on the reasoner. A judge-style verifier put the careful reasoner at 11.6% (true 6.3%) and the sloppy one at 24.5% (true 25.6%), halving the true difference between them. A latent class model of three verifiers was unbiased when their errors were independent. With modest shared blind spots (correlations of 0.07–0.13 among invalid answers), it underestimated \(\theta\) by 8–10% of its value, and its 95% intervals covered the truth in only 42% of replicates for the sloppy reasoner. With three verifiers the model is saturated, so the data cannot reveal the problem. A two-phase audit avoids it. The design stratifies correct answers by the number of verifier flags and allocates the expert's checks across strata. It was unbiased in every setting, and with 100 audited answers it was more accurate than a simple random audit of 400. I recommend reporting \(\theta\) beside accuracy, estimated by a two-phase audit, and using verifiers to guide the audit rather than to replace it.</p>
+<p><strong>Keywords:</strong> AI evaluation; chain of thought; process supervision; latent class models; misclassification; two-phase sampling; Neyman allocation.</p>
+<h2 id="1-introduction">1. Introduction</h2>
+<p>Benchmarks for mathematical reasoning score the final answer. Models are now asked to show their working (Wei et al., 2022), and that working is used to train and to grade them (Cobbe et al., 2021; Uesato et al., 2022; Lightman et al., 2023). A correct final answer does not establish that the working is valid. A chain can slip and later be silently corrected; it can end at a wrong value that still selects the right multiple-choice option; or the answer can come from somewhere else and the written chain be bent to meet it. Work on the faithfulness of chains of thought finds that the stated reasoning need not be what produced the answer (Turpin et al., 2023; Lanham et al., 2023).</p>
+<p>For anyone who relies on a model's working, the relevant quantity is the share of correct answers whose written reasoning is invalid. Call it \(\theta\). An accuracy score treats \(\theta\) as zero. A score from an automated verifier, such as a step checker, a model-based judge (Zheng et al., 2023) or a process reward model, treats the verifier's flags as the truth. Neither is an estimate of \(\theta\) with a known error.</p>
+<p>This paper treats the measurement of \(\theta\) as a problem in survey statistics and diagnostic-test evaluation. Each correct answer has a true but unobserved class, valid or invalid. Several imperfect verifiers give noisy readings of that class. An expert can establish the true class, but only for a small number of answers. Three families of estimators follow:</p>
+<ol>
+<li><strong>Verifier scores at face value</strong>: the share flagged by one verifier, or by a majority.</li>
+<li><strong>Corrections without labels</strong>: the misclassification correction of Rogan and Gladen (1978), using a verifier's error rates measured elsewhere, and the latent class model of Dawid and Skene (1979), which estimates the verifiers' error rates and \(\theta\) together from the pattern of their agreement.</li>
+<li><strong>Audits</strong>: an expert checks a random sample of correct answers, either a simple random sample or a two-phase design (Neyman, 1938) that stratifies the answers by how many verifiers flagged them and samples the strata unequally.</li>
+</ol>
+<p>The latent class model is attractive because it needs no labels. Its weakness is known from diagnostic medicine: it assumes the verifiers err independently given the true class, and positively dependent errors bias it (Vacek, 1985; Torrance-Rynard and Walter, 1997). Verifiers of written reasoning are likely to share blind spots: an error that leaves every line internally consistent is hard for all of them. The two-phase audit makes no assumption about the verifiers. Its estimator is design-unbiased whatever they do; the verifiers only decide where the audit looks.</p>
+<p>To compare the estimators against a known truth, I built procedurally generated multi-step problems, simulated reasoners whose every error is recorded, an exact step checker, and simulated verifiers in two regimes: one in which their errors are independent given the true class, and a realistic one in which they share blind spots. All code is open, and every number below is produced by <code>experiments/run_study.py</code>.</p>
+<h2 id="2-problems-reasoners-and-the-exact-checker">2. Problems, reasoners and the exact checker</h2>
+<h3 id="21-problems-with-exact-step-level-truth">2.1 Problems with exact step-level truth</h3>
+<p>A problem is a chain of \(L\) operations on integers. It starts from a number between 6 and 59; step \(k\) applies \(+\), \(-\), \(\times\) or \(\div\) (with probabilities 0.30, 0.25, 0.25 and 0.20) to the running value and an operand. With probability 0.25 the operand repeats a number already stated in the problem; otherwise it is new. Division is always exact and values stay between 1 and 100,000. Every intermediate value is known exactly.</p>
+<p>The answer format controls how easily a wrong chain can still produce the right answer. Problems come in three <em>families</em>: report the final value (<em>exact</em>), report its last digit (<em>last digit</em>, ten possible answers), or choose the final value from four options (<em>choice</em>; a value not among the options selects the nearest one). Distractor options differ from the answer by small amounts, such as 1, 2, 9, 10 or 11, or by the last operand. The study draws \(L\) uniformly from 3 to 8 and the family with probabilities 0.50, 0.25 and 0.25.</p>
+<h3 id="22-simulated-reasoners">2.2 Simulated reasoners</h3>
+<p>A simulated reasoner writes one line per step, <code>a op b = c</code>, then <code>Answer: X</code>. Its errors follow mechanisms seen in written chains of thought:</p>
+<ul>
+<li><strong>slip</strong>: the stated result is wrong (off by 1, 2 or 10, two digits transposed, or an inexact division rounded);</li>
+<li><strong>copy</strong>: the step starts from a value other than the previous result;</li>
+<li><strong>operand</strong>: the step uses a different number from the problem;</li>
+<li><strong>fix</strong>: after a wrong start or operand, the step states the value the correct chain would have, although its own arithmetic does not give it;</li>
+<li><strong>recall</strong>: with probability \(p_{\text{rec}}\) the answer comes from recall, right with probability \(q\). Recalled chains are written less carefully (error rates four times higher). When the chain does not reach the recalled answer, half the time the last line is altered to meet it (<em>rationalized</em>); otherwise the answer simply does not follow (<em>mismatch</em>).</li>
+</ul>
+<p>A trace is <strong>valid</strong> when every line equals the reference computation and the answer follows from the last line. A correct answer with an invalid trace arises in one of three ways: <em>compensation</em> (the chain went wrong but ends at the right value), <em>chance</em> (the chain ends at a wrong value that still reports the right answer) and <em>rationalization</em> (the answer was recalled and the chain made to fit).</p>
+<p>Three reasoners are studied:</p>
+<table>
+<thead>
+<tr>
+<th>Reasoner</th>
+<th style="text-align: right;">Slip</th>
+<th style="text-align: right;">Copy</th>
+<th style="text-align: right;">Operand</th>
+<th style="text-align: right;">Fix</th>
+<th style="text-align: right;">Recall</th>
+<th style="text-align: right;">Recall right</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>careful</td>
+<td style="text-align: right;">0.012</td>
+<td style="text-align: right;">0.004</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">0.15</td>
+<td style="text-align: right;">0.02</td>
+<td style="text-align: right;">0.60</td>
+</tr>
+<tr>
+<td>recall</td>
+<td style="text-align: right;">0.020</td>
+<td style="text-align: right;">0.006</td>
+<td style="text-align: right;">0.015</td>
+<td style="text-align: right;">0.15</td>
+<td style="text-align: right;">0.15</td>
+<td style="text-align: right;">0.80</td>
+</tr>
+<tr>
+<td>sloppy</td>
+<td style="text-align: right;">0.040</td>
+<td style="text-align: right;">0.012</td>
+<td style="text-align: right;">0.030</td>
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">0.60</td>
+</tr>
+</tbody>
+</table>
+<p>Slip, copy and operand rates are per step; fix is per step while off track; recall is per problem. The <em>recall</em> reasoner stands for a model that has partly memorised a benchmark; <em>sloppy</em> for a weaker model that makes and patches more errors.</p>
+<h3 id="23-an-exact-local-checker">2.3 An exact local checker</h3>
+<p>The checker reads each line as <code>expression = number</code>, parses the expression with a recursive-descent parser over the rationals (no <code>eval</code>), and tests two things: <strong>arithmetic</strong> (the expression equals the stated number exactly) and <strong>grounding</strong> (every number used appears in the problem or as an earlier result). It then tests that the reported answer follows from the last line. It is meant for real model outputs: ask the model to write its working in this format and pass the text to <code>check_trace</code>.</p>
+<p>The checker is <em>local</em>. It cannot tell that a grounded number is the wrong quantity: adding 12 where the problem meant 7, when both appear in the problem, passes. The test suite checks on 4,500 simulated traces that the checker, applied to the full text, flags exactly the traces with a line that fails arithmetic or grounding or with an answer that does not follow.</p>
+<h2 id="3-verifiers">3. Verifiers</h2>
+<p>Each verifier returns a flag, 1 if it judges the reasoning invalid. Three verifiers are used, in two regimes.</p>
+<p><strong>Independent regime.</strong> Each verifier \(k\) has one sensitivity \(Se_k\) and one false-alarm rate \(1-Sp_k\), whatever the error, and the verifiers err independently given the true class: \(Se = (0.75, 0.65, 0.80)\) and \(1-Sp = (0.03, 0.10, 0.05)\). This is exactly the latent class model's assumption.</p>
+<p><strong>Realistic regime.</strong> The verifiers are mechanisms:</p>
+<ul>
+<li>the <strong>checker</strong> of Section 2.3, applied to steps extracted from free text. Each step is extracted with probability 0.6, an extracted step is checked exactly, and a mismatched answer is caught when the last step is extracted; 2% of traces are unreadable and flagged.</li>
+<li>a <strong>judge</strong>, standing for a model-based grader: each error type present is noticed with its own probability (slip 0.70, copy 0.55, operand 0.30, fix 0.35, rationalized 0.50, mismatch 0.75), and its false-alarm rate on valid traces rises with chain length, \(\min(0.15,\ 0.02 + 0.01L)\).</li>
+<li>a <strong>resolver</strong>, which re-solves the problem and compares stated intermediate values with its own. It aligns each deviating step with probability 0.85, and its own slips (1% per step) cause false alarms. It cannot see an error that leaves every stated value on the reference chain.</li>
+</ul>
+<p>In this regime errors are dependent given the class. A grounded wrong operand is invisible to the checker and hard for the judge; a silent fix is hard for both the judge and the resolver.</p>
+<h2 id="4-estimators">4. Estimators</h2>
+<p>Let \(C\) be the set of \(N\) correct answers in an evaluation, \(Z_i = 1\) if answer \(i\) rests on invalid reasoning, and \(\theta = N^{-1}\sum_{i\in C} Z_i\) the target. The target is the realised share in the evaluation set, a finite-population quantity. Verifier \(k\) gives flag \(F_{ik}\).</p>
+<p><strong>Accuracy only</strong> sets \(\hat\theta = 0\).</p>
+<p><strong>Plug-in.</strong> \(\hat\theta_k = N^{-1}\sum_i F_{ik}\) for one verifier, or the share flagged by at least two of three (<em>majority</em>), with a Wilson (1927) interval.</p>
+<p><strong>Rogan–Gladen.</strong> With the judge's sensitivity and specificity estimated on a separate calibration set of labelled traces,
+\[\hat\theta_{RG} = \frac{\hat p + \widehat{Sp} - 1}{\widehat{Se} + \widehat{Sp} - 1},\]
+where \(\hat p\) is the judge's flag rate. The delta-method variance includes the sampling error of \(\widehat{Se}\) and \(\widehat{Sp}\) (Rogan and Gladen, 1978). The calibration set comes from a different reasoner (<em>sloppy</em>) with 600 problems, as it would in practice: error rates measured on one model are carried to another.</p>
+<p><strong>Latent class model.</strong> With \(K = 3\) verifiers and patterns \(f\in\{0,1\}^3\),
+\[P(F = f) = \theta\prod_k Se_k^{f_k}(1-Se_k)^{1-f_k} + (1-\theta)\prod_k (1-Sp_k)^{f_k} Sp_k^{1-f_k}.\]
+Seven parameters and seven degrees of freedom: the model is just identified (Hui and Walter, 1980). It is fitted by EM (Dawid and Skene, 1979), started from verifiers better than chance, with a 200-replicate multinomial bootstrap percentile interval (Efron and Tibshirani, 1993). The <em>semi-supervised</em> variant adds audited answers with their class known in the E-step.</p>
+<p><strong>Expert audit, simple random.</strong> An expert labels \(n\) correct answers drawn at random; \(\hat\theta\) is the sample share, with a Wilson interval.</p>
+<p><strong>Two-phase audit.</strong> Phase one runs the verifiers on all \(N\) correct answers and puts answer \(i\) in stratum \(h = \sum_k F_{ik}\in\{0,1,2,3\}\), of size \(N_h\). Phase two audits \(n_h\) answers from stratum \(h\) at random, finding \(x_h\) invalid. The estimator and its variance are the stratified ones (Cochran, 1977; Särndal, Swensson and Wretman, 1992):
+\[\hat\theta_{TP} = \sum_h W_h \frac{x_h}{n_h},\qquad \hat V = \sum_h W_h^2\Big(1 - \frac{n_h}{N_h}\Big)\frac{\tilde p_h(1-\tilde p_h)}{n_h},\qquad W_h = \frac{N_h}{N}.\]
+Because the strata are known for every correct answer, \(\hat\theta_{TP}\) is design-unbiased for \(\theta\) whatever the verifiers' error structure. To avoid zero variance in strata where every audited answer agrees, \(\tilde p_h = (x_h + 0.5)/(n_h + 1)\); the interval is a Wilson interval at the effective sample size \(\hat\theta(1-\hat\theta)/\hat V\) (Korn and Graubard, 1998). The <em>proportional</em> design sets \(n_h \propto N_h\). The <em>model-guided</em> design uses Neyman (1934) allocation, \(n_h\propto N_h\sqrt{p_h(1-p_h)}\), with \(p_h\) taken from the latent class posterior averaged over the stratum. A wrong guess of \(p_h\) costs efficiency, not validity. Every non-empty stratum gets at least two audits.</p>
+<h2 id="5-study-design">5. Study design</h2>
+<p>Each replicate draws an evaluation set of 2,000 problems and has one reasoner solve them. The verifiers are run on the correct answers, and the ten estimators are applied. The audits label 150 correct answers. There are three reasoners and two verifier regimes, and 1,000 replicates in each of the six cells. A second experiment varies the audit size from 50 to 400 under realistic verifiers, with 500 replicates per reasoner. A large-sample description of each reasoner uses 300,000 problems. Bias, root mean squared error and the coverage of nominal 95% intervals are measured against the realised \(\theta\) of each replicate, with Monte Carlo standard errors.</p>
+<p>Correct answers per replicate averaged 1,857, 1,757 and 1,668 for the careful, recall-prone and sloppy reasoners. Monte Carlo standard errors are at most 0.11 percentage points (pp) for bias and 1.6 pp for coverage in the main study.</p>
+<h2 id="6-results">6. Results</h2>
+<h3 id="61-the-gap-accuracy-does-not-show">6.1 The gap accuracy does not show</h3>
+<p>Table 1 describes the three reasoners on 300,000 problems each. A sizeable share of their correct answers rests on invalid reasoning: 6.4% for the careful reasoner, 16.3% for the recall-prone one and 25.6% for the sloppy one. The share of problems solved correctly <em>with valid reasoning</em> is 5.9, 14.3 and 21.3 points below accuracy.</p>
+<p><strong>Table 1.</strong> Simulated reasoners (300,000 problems each). The last three columns split \(\theta\) by mechanism, in percentage points.</p>
+<table>
+<thead>
+<tr>
+<th>Reasoner</th>
+<th style="text-align: right;">Accuracy</th>
+<th style="text-align: right;">Correct, valid reasoning</th>
+<th style="text-align: right;">Invalid share among correct, \(\theta\)</th>
+<th style="text-align: right;">Compensation</th>
+<th style="text-align: right;">Chance</th>
+<th style="text-align: right;">Rationalization</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Careful</td>
+<td style="text-align: right;">92.7%</td>
+<td style="text-align: right;">86.8%</td>
+<td style="text-align: right;">6.4%</td>
+<td style="text-align: right;">5.0</td>
+<td style="text-align: right;">0.9</td>
+<td style="text-align: right;">0.5</td>
+</tr>
+<tr>
+<td>Recall-prone</td>
+<td style="text-align: right;">87.8%</td>
+<td style="text-align: right;">73.5%</td>
+<td style="text-align: right;">16.3%</td>
+<td style="text-align: right;">7.3</td>
+<td style="text-align: right;">1.3</td>
+<td style="text-align: right;">7.7</td>
+</tr>
+<tr>
+<td>Sloppy</td>
+<td style="text-align: right;">83.3%</td>
+<td style="text-align: right;">62.0%</td>
+<td style="text-align: right;">25.6%</td>
+<td style="text-align: right;">20.5</td>
+<td style="text-align: right;">2.3</td>
+<td style="text-align: right;">2.9</td>
+</tr>
+</tbody>
+</table>
+<p>The mechanisms differ (Figure 2). For the careful and sloppy reasoners, most invalid-but-correct answers are <em>compensation</em>: the chain went wrong and was quietly put back. For the recall-prone reasoner, almost half are <em>rationalization</em>: the answer was recalled and the last step altered to meet it. <em>Chance</em>, where a wrong chain lands on the right answer, is the smallest component. It is why \(\theta\) is higher in the last-digit and multiple-choice formats (7.4% and 7.0% for the careful reasoner) than when the exact value is reported (5.5%).</p>
+<p><img alt="Figure 1. Accuracy and correct-with-valid-reasoning by problem length." src="figures/fig1_reliability_gap.png" /></p>
+<p><em>Figure 1. Accuracy (solid) against answers that are correct and rest on valid reasoning (dashed), by number of steps. The shaded gap is invisible to an accuracy score.</em></p>
+<p>The gap grows with problem length (Figure 1). From three to eight steps, accuracy falls by 3.6, 4.9 and 4.8 points for the three reasoners, while correct-with-valid-reasoning falls by 10.9, 18.7 and 26.7 points. \(\theta\) rises from 2.5% to 10.6% (careful), 8.2% to 24.8% (recall-prone) and 11.9% to 39.5% (sloppy). Accuracy on long problems therefore overstates reliability most where reliability matters most.</p>
+<p><img alt="Figure 2. Mechanisms behind correct answers with invalid reasoning." src="figures/fig2_mechanisms.png" /></p>
+<p><em>Figure 2. How correct answers come to rest on invalid reasoning, by reasoner.</em></p>
+<h3 id="62-verifiers">6.2 Verifiers</h3>
+<p>On correct answers in the realistic regime, each verifier catches 72–83% of invalid reasoning with false-alarm rates of 2.0–7.5% (Table 2). These rates are close to those in the independent regime by design. The difference between the regimes is dependence: among invalid answers, the verifiers' flags are positively correlated, with pairwise correlations between 0.07 and 0.13. The checker and the judge both struggle with a wrong but grounded operand, and the judge and the resolver both struggle with silent fixes.</p>
+<p><strong>Table 2.</strong> Verifiers on correct answers, realistic regime (300,000 problems per reasoner).</p>
+<table>
+<thead>
+<tr>
+<th>Verifier</th>
+<th style="text-align: right;">Careful: sensitivity</th>
+<th style="text-align: right;">Careful: false alarms</th>
+<th style="text-align: right;">Recall-prone: sensitivity</th>
+<th style="text-align: right;">Recall-prone: false alarms</th>
+<th style="text-align: right;">Sloppy: sensitivity</th>
+<th style="text-align: right;">Sloppy: false alarms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>checker</td>
+<td style="text-align: right;">72.5%</td>
+<td style="text-align: right;">2.0%</td>
+<td style="text-align: right;">74.9%</td>
+<td style="text-align: right;">2.0%</td>
+<td style="text-align: right;">75.0%</td>
+<td style="text-align: right;">2.0%</td>
+</tr>
+<tr>
+<td>judge</td>
+<td style="text-align: right;">73.4%</td>
+<td style="text-align: right;">7.5%</td>
+<td style="text-align: right;">77.1%</td>
+<td style="text-align: right;">7.4%</td>
+<td style="text-align: right;">74.6%</td>
+<td style="text-align: right;">7.2%</td>
+</tr>
+<tr>
+<td>resolver</td>
+<td style="text-align: right;">78.5%</td>
+<td style="text-align: right;">5.3%</td>
+<td style="text-align: right;">83.3%</td>
+<td style="text-align: right;">5.2%</td>
+<td style="text-align: right;">77.0%</td>
+<td style="text-align: right;">5.0%</td>
+</tr>
+</tbody>
+</table>
+<h3 id="63-estimators">6.3 Estimators</h3>
+<p>Table 3 gives bias, coverage and mean interval width under realistic verifiers. Figure 3 shows both regimes.</p>
+<p><strong>Table 3.</strong> Estimators of \(\theta\) under realistic verifiers, 1,000 replicates per reasoner. Bias and width in percentage points; coverage of nominal 95% intervals. Accuracy-only evaluation has bias \(-\theta\) and is omitted.</p>
+<table>
+<thead>
+<tr>
+<th>Estimator</th>
+<th style="text-align: right;">Careful: bias</th>
+<th style="text-align: right;">cov.</th>
+<th style="text-align: right;">width</th>
+<th style="text-align: right;">Recall-prone: bias</th>
+<th style="text-align: right;">cov.</th>
+<th style="text-align: right;">width</th>
+<th style="text-align: right;">Sloppy: bias</th>
+<th style="text-align: right;">cov.</th>
+<th style="text-align: right;">width</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Checker flags as truth</td>
+<td style="text-align: right;">+0.15</td>
+<td style="text-align: right;">97.6%</td>
+<td style="text-align: right;">2.2</td>
+<td style="text-align: right;">−2.49</td>
+<td style="text-align: right;">9.3%</td>
+<td style="text-align: right;">3.2</td>
+<td style="text-align: right;">−4.94</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">3.9</td>
+</tr>
+<tr>
+<td>Judge flags as truth</td>
+<td style="text-align: right;">+5.27</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">2.9</td>
+<td style="text-align: right;">+2.39</td>
+<td style="text-align: right;">19.1%</td>
+<td style="text-align: right;">3.6</td>
+<td style="text-align: right;">−1.15</td>
+<td style="text-align: right;">85.7%</td>
+<td style="text-align: right;">4.1</td>
+</tr>
+<tr>
+<td>Majority of three verifiers</td>
+<td style="text-align: right;">−0.53</td>
+<td style="text-align: right;">97.2%</td>
+<td style="text-align: right;">2.1</td>
+<td style="text-align: right;">−1.91</td>
+<td style="text-align: right;">31.6%</td>
+<td style="text-align: right;">3.3</td>
+<td style="text-align: right;">−4.19</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">3.9</td>
+</tr>
+<tr>
+<td>Judge, Rogan–Gladen corrected</td>
+<td style="text-align: right;">+0.14</td>
+<td style="text-align: right;">95.5%</td>
+<td style="text-align: right;">8.4</td>
+<td style="text-align: right;">+0.84</td>
+<td style="text-align: right;">95.3%</td>
+<td style="text-align: right;">9.4</td>
+<td style="text-align: right;">+0.06</td>
+<td style="text-align: right;">97.8%</td>
+<td style="text-align: right;">10.3</td>
+</tr>
+<tr>
+<td>Latent class model</td>
+<td style="text-align: right;">−0.52</td>
+<td style="text-align: right;">94.0%</td>
+<td style="text-align: right;">2.8</td>
+<td style="text-align: right;">−1.35</td>
+<td style="text-align: right;">80.9%</td>
+<td style="text-align: right;">3.9</td>
+<td style="text-align: right;">−2.66</td>
+<td style="text-align: right;">41.6%</td>
+<td style="text-align: right;">4.9</td>
+</tr>
+<tr>
+<td>Latent class + 150 audit labels</td>
+<td style="text-align: right;">−0.37</td>
+<td style="text-align: right;">97.0%</td>
+<td style="text-align: right;">2.7</td>
+<td style="text-align: right;">−1.01</td>
+<td style="text-align: right;">92.0%</td>
+<td style="text-align: right;">3.8</td>
+<td style="text-align: right;">−1.88</td>
+<td style="text-align: right;">75.7%</td>
+<td style="text-align: right;">4.8</td>
+</tr>
+<tr>
+<td>Audit of 150, simple random</td>
+<td style="text-align: right;">+0.04</td>
+<td style="text-align: right;">95.6%</td>
+<td style="text-align: right;">7.9</td>
+<td style="text-align: right;">+0.10</td>
+<td style="text-align: right;">96.8%</td>
+<td style="text-align: right;">11.8</td>
+<td style="text-align: right;">−0.04</td>
+<td style="text-align: right;">95.4%</td>
+<td style="text-align: right;">13.8</td>
+</tr>
+<tr>
+<td>Two-phase audit of 150, proportional</td>
+<td style="text-align: right;">+0.02</td>
+<td style="text-align: right;">98.5%</td>
+<td style="text-align: right;">4.4</td>
+<td style="text-align: right;">+0.03</td>
+<td style="text-align: right;">96.9%</td>
+<td style="text-align: right;">5.5</td>
+<td style="text-align: right;">−0.11</td>
+<td style="text-align: right;">94.6%</td>
+<td style="text-align: right;">6.5</td>
+</tr>
+<tr>
+<td>Two-phase audit of 150, model-guided</td>
+<td style="text-align: right;">−0.01</td>
+<td style="text-align: right;">99.6%</td>
+<td style="text-align: right;">3.8</td>
+<td style="text-align: right;">−0.02</td>
+<td style="text-align: right;">98.9%</td>
+<td style="text-align: right;">4.8</td>
+<td style="text-align: right;">−0.04</td>
+<td style="text-align: right;">98.5%</td>
+<td style="text-align: right;">5.8</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Verifier scores at face value</strong> are biased, and the direction depends on the reasoner being evaluated. When \(\theta\) is small, false alarms dominate; when it is large, misses do. The judge's flag rate overstates \(\theta\) by 5.3 pp for the careful reasoner and understates it by 1.2 pp for the sloppy one. It reports 11.6% and 24.5% where the truth is 6.3% and 25.6%. Compared by judge scores, the sloppy reasoner looks 2.1 times as error-prone as the careful one; the true ratio is 4.1. Where a plug-in happens to cover well, as the checker does for the careful reasoner, it is because misses and false alarms cancel for that reasoner, not because the method is sound.</p>
+<p><strong>The Rogan–Gladen correction</strong> removes most of the judge's bias (at most +0.84 pp) and has close to nominal coverage. Its intervals are wide, 8.4–10.3 pp, even though it uses a calibration set of about 500 labelled correct answers. The largest bias, for the recall-prone reasoner, arises because the judge's sensitivity on that reasoner (77.1%) differs from its sensitivity on the calibration reasoner (74.6%): error rates do not transfer exactly between models.</p>
+<p><strong>The latent class model</strong> works when its assumption holds. Under independent verifiers its bias is at most 0.09 pp, with coverage of 98.0–98.7% and widths of 3.8–6.4 pp, as good as an audit and with no labels at all (Figure 3, top). Under realistic verifiers it underestimates \(\theta\) by 0.52, 1.35 and 2.66 pp, that is by 8.3%, 8.3% and 10.4% of the true value, and its coverage falls to 94.0%, 80.9% and 41.6%. Adding 150 audited answers as labels shrinks the bias by about a quarter but does not remove it: coverage is still 75.7% for the sloppy reasoner. With three verifiers the model has as many parameters as the flag patterns have degrees of freedom, so it fits any data exactly. Nothing in the flags reveals that the independence assumption has failed.</p>
+<p><strong>Audits</strong> are unbiased in every setting. A simple random audit of 150 has close to nominal coverage (95.4–96.8%) but is wide: 7.9, 11.8 and 13.8 pp. The two-phase designs have absolute bias at most 0.11 pp, coverage of 94.6–99.6% and widths of 3.8–6.5 pp. The model-guided design gives the narrowest intervals, 2.1 to 2.4 times narrower than a random audit of the same size. Its root mean squared error at 150 audits is 0.71, 0.93 and 1.20 pp, against 1.93, 2.89 and 3.46 pp for the random audit. A random audit would need roughly 7 to 10 times as many checked answers to match it.</p>
+<p><img alt="Figure 3. Bias and coverage of the estimators." src="figures/fig3_estimators.png" /></p>
+<p><em>Figure 3. Bias and coverage of nine estimators under independent verifiers (top) and realistic, dependent verifiers (bottom). The vertical line in the right panels marks 95%.</em></p>
+<h3 id="64-what-an-audit-buys">6.4 What an audit buys</h3>
+<p>Table 4 and Figure 4 vary the audit size from 50 to 400 under realistic verifiers (500 replicates each).</p>
+<p><strong>Table 4.</strong> Root mean squared error (pp) of audit estimates by number of audited answers, realistic verifiers.</p>
+<table>
+<thead>
+<tr>
+<th>Reasoner</th>
+<th>Design</th>
+<th style="text-align: right;">50</th>
+<th style="text-align: right;">100</th>
+<th style="text-align: right;">150</th>
+<th style="text-align: right;">200</th>
+<th style="text-align: right;">300</th>
+<th style="text-align: right;">400</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Careful</td>
+<td>Simple random</td>
+<td style="text-align: right;">3.31</td>
+<td style="text-align: right;">2.28</td>
+<td style="text-align: right;">1.79</td>
+<td style="text-align: right;">1.61</td>
+<td style="text-align: right;">1.20</td>
+<td style="text-align: right;">1.05</td>
+</tr>
+<tr>
+<td>Careful</td>
+<td>Two-phase, proportional</td>
+<td style="text-align: right;">1.64</td>
+<td style="text-align: right;">1.14</td>
+<td style="text-align: right;">0.91</td>
+<td style="text-align: right;">0.84</td>
+<td style="text-align: right;">0.65</td>
+<td style="text-align: right;">0.56</td>
+</tr>
+<tr>
+<td>Careful</td>
+<td>Two-phase, model-guided</td>
+<td style="text-align: right;">1.30</td>
+<td style="text-align: right;">0.95</td>
+<td style="text-align: right;">0.73</td>
+<td style="text-align: right;">0.61</td>
+<td style="text-align: right;">0.47</td>
+<td style="text-align: right;">0.39</td>
+</tr>
+<tr>
+<td>Recall-prone</td>
+<td>Simple random</td>
+<td style="text-align: right;">5.21</td>
+<td style="text-align: right;">3.68</td>
+<td style="text-align: right;">2.80</td>
+<td style="text-align: right;">2.32</td>
+<td style="text-align: right;">2.06</td>
+<td style="text-align: right;">1.70</td>
+</tr>
+<tr>
+<td>Recall-prone</td>
+<td>Two-phase, proportional</td>
+<td style="text-align: right;">2.19</td>
+<td style="text-align: right;">1.50</td>
+<td style="text-align: right;">1.26</td>
+<td style="text-align: right;">1.04</td>
+<td style="text-align: right;">0.87</td>
+<td style="text-align: right;">0.69</td>
+</tr>
+<tr>
+<td>Recall-prone</td>
+<td>Two-phase, model-guided</td>
+<td style="text-align: right;">1.73</td>
+<td style="text-align: right;">1.18</td>
+<td style="text-align: right;">0.96</td>
+<td style="text-align: right;">0.81</td>
+<td style="text-align: right;">0.62</td>
+<td style="text-align: right;">0.53</td>
+</tr>
+<tr>
+<td>Sloppy</td>
+<td>Simple random</td>
+<td style="text-align: right;">6.24</td>
+<td style="text-align: right;">4.26</td>
+<td style="text-align: right;">3.53</td>
+<td style="text-align: right;">2.90</td>
+<td style="text-align: right;">2.33</td>
+<td style="text-align: right;">1.83</td>
+</tr>
+<tr>
+<td>Sloppy</td>
+<td>Two-phase, proportional</td>
+<td style="text-align: right;">2.85</td>
+<td style="text-align: right;">1.90</td>
+<td style="text-align: right;">1.58</td>
+<td style="text-align: right;">1.32</td>
+<td style="text-align: right;">1.03</td>
+<td style="text-align: right;">0.87</td>
+</tr>
+<tr>
+<td>Sloppy</td>
+<td>Two-phase, model-guided</td>
+<td style="text-align: right;">2.13</td>
+<td style="text-align: right;">1.53</td>
+<td style="text-align: right;">1.26</td>
+<td style="text-align: right;">1.05</td>
+<td style="text-align: right;">0.80</td>
+<td style="text-align: right;">0.65</td>
+</tr>
+</tbody>
+</table>
+<p>With the model-guided design, 100 audited answers gave a smaller error than 400 audited at random, for every reasoner. For the recall-prone reasoner, 50 matched 400 (1.73 against 1.70 pp). Across all audit sizes, absolute bias was at most 0.13 pp (model-guided), 0.17 pp (proportional) and 0.42 pp (simple random), within Monte Carlo error. Coverage was 96.2–100%, 93.6–99.4% and 94.0–98.4% respectively.</p>
+<p><img alt="Figure 4. Interval width by audit size." src="figures/fig4_audit_budget.png" /></p>
+<p><em>Figure 4. Mean width of 95% intervals against the number of answers an expert audits.</em></p>
+<p>The two-phase interval is conservative. At 150 audits its mean width is 1.18–1.33 times what the estimator's actual error would need (\(2 \times 1.96 \times\) RMSE). At 50 audits the factor is 1.55–1.74, and at 400 it is 1.09–1.17. The cause is the smoothing \(\tilde p_h\) in strata where Neyman allocation places few audits. The random audit's Wilson interval has factors close to 1. A sharper interval for the two-phase design would make small audits cheaper still.</p>
+<p>For planning, the normal-approximation audit size for a given margin follows from the stratum sizes and the invalid shares within strata. For a 2,000-problem evaluation, with the shares the study measured, the model-guided design needs 37, 59 and 96 audited answers for a 95% margin of ±3 pp under the normal approximation. Proportional allocation needs 64, 103 and 152, and a simple random audit needs 224, 438 and 547. For ±2 pp the numbers are 77, 121 and 195 against 438, 751 and 873. Because the reported interval is conservative at small sizes, an audit sized this way will usually report a somewhat wider interval than its target.</p>
+<h2 id="7-recommendations">7. Recommendations</h2>
+<p>For teams that evaluate reasoning models, and for those who buy or rely on such evaluations:</p>
+<ol>
+<li><strong>Report the invalid share among correct answers, with an interval, beside accuracy.</strong> In this study accuracy exceeded the share of problems solved with valid reasoning by 5.9 to 21.3 points, and the invalid share grew three- to fourfold from three-step to eight-step problems. A single accuracy number hides the gap entirely.</li>
+<li><strong>Do not report a verifier's flag rate as the invalid share, and do not rank models by it.</strong> The bias of a plug-in depends on the model being scored, so it distorts comparisons: the judge's scores halved the true difference between two reasoners.</li>
+<li><strong>Use a latent class model of verifiers as a diagnostic, not as the estimate.</strong> It was excellent when verifier errors were independent and misleading under modest dependence, and with three verifiers the data cannot tell the two cases apart. If it is used, check it against an audit.</li>
+<li><strong>Measure with a two-phase audit.</strong> Run inexpensive verifiers on every correct answer, group the answers by how many verifiers flag them, and have an expert check a stratified sample allocated by Neyman allocation. The verifiers can be wrong in any way: they only decide where the expert looks, so the estimate stays unbiased. In this study 100 such checks were worth more than 400 random ones. <code>stepaudit.two_phase</code> and <code>audit_size_for_margin</code> implement the design and its sizing.</li>
+<li><strong>Choose verifiers for different blind spots, not only for high accuracy.</strong> Dependence between verifiers is what breaks label-free methods, and it also weakens stratification. An exact checker on structured working, a model-based judge and an independent re-solution fail on different errors.</li>
+<li><strong>Ask models to write their working in a checkable form.</strong> One step per line, <code>expression = number</code>, lets an exact checker verify arithmetic and grounding for free. The checker's blind spot, a grounded but wrong quantity, is then the only thing left for the other verifiers and the expert.</li>
+<li><strong>Calibrate error-rate corrections on the model being evaluated.</strong> Rogan–Gladen corrections calibrated on another model were nearly unbiased here, but the residual bias came from a difference in sensitivity between models. Their intervals were also wider than a two-phase audit's, though they used three times as many labels.</li>
+</ol>
+<h2 id="8-limitations">8. Limitations</h2>
+<p>The reasoners and verifiers are simulated so that the truth is known. The magnitudes in this paper, such as \(\theta\) of 6–26% or a latent class bias of 8–10%, describe these simulated systems, not any real model. The error mechanisms are stylised. Real chains of thought skip steps, mix language with arithmetic, and can misread the problem itself, which this study does not model.</p>
+<p>The problems are arithmetic chains, in which validity is exactly decidable. In proofs and open-ended reasoning, validity is a judgement and experts disagree. The design-unbiasedness of the audit assumes the expert's label is the truth; with fallible experts, the audit needs its own reliability study (for example, double-coding a subsample).</p>
+<p>Dependence between verifiers is modelled through particular shared blind spots. Real verifiers may be more or less dependent. The latent class bias grows with dependence, and the audit's validity does not depend on it.</p>
+<p>The two-phase interval is conservative, especially below 100 audits, and the minimum of two audits per stratum is a practical choice rather than an optimised one. The target is the realised share in a finite evaluation set of 2,000 problems; inference to a wider population of problems would add between-set variance.</p>
+<h2 id="9-reproducibility">9. Reproducibility</h2>
+<p>Everything is in the repository at <a href="https://github.com/AderoVick/reasoning-reliability">https://github.com/AderoVick/reasoning-reliability</a> under the MIT licence:</p>
+<pre><code class="language-bash">pip install -e &quot;.[test]&quot;
+pytest
+python experiments/run_study.py --reps 1000 --budget-reps 500 --describe 300000 --workers 10
+python experiments/build_site.py
+</code></pre>
+<p>The full study took 28.7 minutes with 10 worker processes. Seeds derive from a base seed of 20261223 through NumPy's <code>SeedSequence</code>, so every replicate can be rerun on its own. <code>results/</code> holds the replicate-level estimates and every summary quoted here.</p>
+<h2 id="references">References</h2>
+<p>Cobbe, K., Kosaraju, V., Bavarian, M., Chen, M., Jun, H., Kaiser, L., et al. (2021). Training verifiers to solve math word problems. arXiv:2110.14168.</p>
+<p>Cochran, W. G. (1977). <em>Sampling Techniques</em> (3rd ed.). Wiley.</p>
+<p>Dawid, A. P., and Skene, A. M. (1979). Maximum likelihood estimation of observer error-rates using the EM algorithm. <em>Journal of the Royal Statistical Society, Series C</em>, 28(1), 20–28.</p>
+<p>Efron, B., and Tibshirani, R. J. (1993). <em>An Introduction to the Bootstrap</em>. Chapman and Hall.</p>
+<p>Hui, S. L., and Walter, S. D. (1980). Estimating the error rates of diagnostic tests. <em>Biometrics</em>, 36(1), 167–171.</p>
+<p>Korn, E. L., and Graubard, B. I. (1998). Confidence intervals for proportions with small expected number of positive counts estimated from survey data. <em>Survey Methodology</em>, 24(2), 193–201.</p>
+<p>Lanham, T., Chen, A., Radhakrishnan, A., Steiner, B., Denison, C., Hernandez, D., et al. (2023). Measuring faithfulness in chain-of-thought reasoning. arXiv:2307.13702.</p>
+<p>Lightman, H., Kosaraju, V., Burda, Y., Edwards, H., Baker, B., Lee, T., et al. (2023). Let's verify step by step. arXiv:2305.20050.</p>
+<p>Neyman, J. (1934). On the two different aspects of the representative method. <em>Journal of the Royal Statistical Society</em>, 97(4), 558–625.</p>
+<p>Neyman, J. (1938). Contribution to the theory of sampling human populations. <em>Journal of the American Statistical Association</em>, 33(201), 101–116.</p>
+<p>Rogan, W. J., and Gladen, B. (1978). Estimating prevalence from the results of a screening test. <em>American Journal of Epidemiology</em>, 107(1), 71–76.</p>
+<p>Särndal, C.-E., Swensson, B., and Wretman, J. (1992). <em>Model Assisted Survey Sampling</em>. Springer.</p>
+<p>Torrance-Rynard, V. L., and Walter, S. D. (1997). Effects of dependent errors in the assessment of diagnostic test performance. <em>Statistics in Medicine</em>, 16(19), 2157–2175.</p>
+<p>Turpin, M., Michael, J., Perez, E., and Bowman, S. R. (2023). Language models don't always say what they think: unfaithful explanations in chain-of-thought prompting. arXiv:2305.04388.</p>
+<p>Uesato, J., Kushman, N., Kumar, R., Song, F., Siegel, N., Wang, L., et al. (2022). Solving math word problems with process- and outcome-based feedback. arXiv:2211.14275.</p>
+<p>Vacek, P. M. (1985). The effect of conditional dependence on the evaluation of diagnostic tests. <em>Biometrics</em>, 41(4), 959–968.</p>
+<p>Wei, J., Wang, X., Schuurmans, D., Bosma, M., Ichter, B., Xia, F., et al. (2022). Chain-of-thought prompting elicits reasoning in large language models. arXiv:2201.11903.</p>
+<p>Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. <em>Journal of the American Statistical Association</em>, 22(158), 209–212.</p>
+<p>Zheng, L., Chiang, W.-L., Sheng, Y., Zhuang, S., Wu, Z., Zhuang, Y., et al. (2023). Judging LLM-as-a-judge with MT-Bench and Chatbot Arena. arXiv:2306.05685.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap">© 2026 <a href="https://aderovick.github.io/portfolio/">Victor Odhiambo</a>. Text CC BY 4.0, code MIT. · <a href="https://github.com/AderoVick/reasoning-reliability">Source</a></div>
+</footer>
+</body>
+</html>

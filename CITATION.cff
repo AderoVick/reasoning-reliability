@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this software or its findings, please cite it as below."
+title: "Right answer, wrong reasoning: estimating how often correct answers rest on invalid reasoning, with imperfect verifiers and a small expert audit"
+authors:
+  - family-names: Odhiambo
+    given-names: Victor
+version: 1.0.0
+date-released: 2026-12-23
+license: MIT
+repository-code: "https://github.com/AderoVick/reasoning-reliability"
+url: "https://aderovick.github.io/reasoning-reliability/"
+preferred-citation:
+  type: report
+  title: "Right answer, wrong reasoning: estimating how often correct answers rest on invalid reasoning, with imperfect verifiers and a small expert audit"
+  authors:
+    - family-names: Odhiambo
+      given-names: Victor
+  year: 2026
+  institution:
+    name: "AderoVick working papers"
+  url: "https://aderovick.github.io/reasoning-reliability/paper.html"
+keywords:
+  - AI evaluation
+  - chain of thought
+  - process supervision
+  - latent class models
+  - misclassification
+  - two-phase sampling
+  - Monte Carlo

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Right answer, wrong reasoning: auditing the reasoning behind correct AI answers | Victor Odhiambo</title>
+  <meta name="description" content="Working paper and open-source toolkit by Victor Odhiambo: an exact step checker, imperfect verifiers and a two-phase expert audit that estimates, without bias, how often correct AI answers rest on invalid reasoning. Code, results and a live demo.">
+  <meta name="author" content="Victor Odhiambo">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="{{base_url}}">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AderoVick">
+  <meta property="og:title" content="Right answer, wrong reasoning">
+  <meta property="og:description" content="How often do correct AI answers rest on invalid reasoning? Verifiers alone get it wrong when their errors are correlated; a small two-phase audit gets it right.">
+  <meta property="og:url" content="{{base_url}}">
+  <meta property="og:image" content="{{base_url}}figures/fig1_reliability_gap.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="citation_title" content="Right answer, wrong reasoning: estimating how often correct answers rest on invalid reasoning, with imperfect verifiers and a small expert audit">
+  <meta name="citation_author" content="Odhiambo, Victor">
+  <meta name="citation_publication_date" content="2026/12/23">
+  <meta name="citation_technical_report_institution" content="AderoVick working papers">
+  <meta name="citation_language" content="en">
+  <meta name="citation_abstract_html_url" content="{{base_url}}">
+  <meta name="citation_fulltext_html_url" content="{{base_url}}paper.html">
+  <meta name="citation_pdf_url" content="{{base_url}}paper.pdf">
+  <link rel="icon" href="https://aderovick.github.io/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ScholarlyArticle",
+        "@id": "{{base_url}}#paper",
+        "headline": "Right answer, wrong reasoning: estimating how often correct answers rest on invalid reasoning, with imperfect verifiers and a small expert audit",
+        "author": {"@type": "Person", "@id": "https://aderovick.github.io/portfolio/#victor", "name": "Victor Odhiambo", "url": "https://aderovick.github.io/portfolio/"},
+        "datePublished": "2026-12-23",
+        "url": "{{base_url}}",
+        "image": "{{base_url}}figures/fig1_reliability_gap.png",
+        "keywords": ["AI evaluation", "chain of thought", "process supervision", "latent class models", "misclassification", "two-phase sampling", "Neyman allocation"],
+        "isBasedOn": {"@id": "{{base_url}}#code"},
+        "encoding": [
+          {"@type": "MediaObject", "contentUrl": "{{base_url}}paper.html", "encodingFormat": "text/html"},
+          {"@type": "MediaObject", "contentUrl": "{{base_url}}paper.pdf", "encodingFormat": "application/pdf"}
+        ],
+        "inLanguage": "en"
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": "{{base_url}}#code",
+        "name": "stepaudit",
+        "codeRepository": "{{repo_url}}",
+        "programmingLanguage": "Python",
+        "license": "https://opensource.org/licenses/MIT",
+        "author": {"@id": "https://aderovick.github.io/portfolio/#victor"}
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+<nav class="top" aria-label="Site">
+  <div class="wide">
+    <a href="https://aderovick.github.io/">AderoVick · Victor Odhiambo</a>
+    <div class="links"><a href="paper.html">Paper</a><a href="paper.pdf">PDF</a><a href="#demo">Demo</a><a href="#results">Results</a><a href="brief.html">For evaluation teams</a><a href="{{repo_url}}">Code</a><a href="https://aderovick.github.io/research/">All research</a></div>
+  </div>
+</nav>
+
+<main>
+  <header class="paper wrap">
+    <div class="kicker">Working paper · December 2026</div>
+    <h1>Right answer, wrong reasoning: estimating how often correct answers rest on invalid reasoning</h1>
+    <div class="meta"><strong><a href="https://aderovick.github.io/portfolio/">Victor Odhiambo</a></strong> · independent statistician, Nanyuki, Kenya</div>
+    <div class="actions">
+      <a class="btn primary" href="paper.html">Read the paper</a>
+      <a class="btn" href="paper.pdf">Download PDF</a>
+      <a class="btn" href="#demo">Try the demo</a>
+      <a class="btn" href="{{repo_url}}">Code and results on GitHub</a>
+      <a class="btn" href="brief.html">Brief for evaluation teams</a>
+    </div>
+  </header>
+
+  <section class="wrap">
+    <div class="abstract">
+      {{summary_html}}
+    </div>
+
+    <div class="tiles" aria-label="Key numbers">
+      <div class="tile"><strong>{{tile_theta}}</strong><span>{{tile_theta_text}}</span></div>
+      <div class="tile"><strong>{{tile_bias}}</strong><span>{{tile_bias_text}}</span></div>
+      <div class="tile"><strong>{{tile_width}}</strong><span>{{tile_width_text}}</span></div>
+    </div>
+    <p class="sans" style="color:var(--ink-2);font-size:.86rem">All numbers: {{reps}} Monte Carlo replicates per scenario, each an evaluation set of {{items}} procedurally generated problems solved by a simulated reasoner whose every error is known. Every figure and table is regenerated by <code>experiments/run_study.py</code>.</p>
+
+    <h2>The gap accuracy does not show</h2>
+    <p>A benchmark scores the final answer. A model can reach the right answer through a chain with an arithmetic slip that a later step quietly undoes, by a wrong chain that happens to land on the right multiple-choice option, or by recalling the answer and bending the last step to meet it. Each of these counts as correct. None of them is reasoning anyone should rely on.</p>
+    <figure class="figure">
+      <img src="figures/fig1_reliability_gap.png" alt="Three panels, one per simulated reasoner, showing final-answer accuracy and the share of answers that are correct with valid reasoning against the number of steps in the problem. The gap between the two lines widens as problems get longer." width="1760" height="576">
+      <figcaption><b>Figure 1.</b> Accuracy (top line) against answers that are correct <em>and</em> rest on valid reasoning (bottom line), by problem length. The shaded gap is invisible to an accuracy score.</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap" id="demo">
+    <h2>Try it</h2>
+    <p>Three small tools, all running in your browser. The checker and the simulator are JavaScript ports of the Python package.</p>
+    <div class="demo">
+      <p class="demo-status">Loading the demo…</p>
+
+      <div class="tool" id="tool-checker">
+        <h3>1. Check a written solution step by step</h3>
+        <p>A procedurally generated problem and a solution written by a simulated reasoner that reached the right answer through invalid steps. Edit the lines, or paste your own model's working, and check again. Each line must be exact, and use only numbers from the problem or from earlier lines.</p>
+        <label>Answer format <select id="ck-family"><option value="exact">exact value</option><option value="last_digit">last digit only</option><option value="choice" selected>multiple choice</option></select></label>
+        <div class="problem" id="ck-problem" aria-live="polite"></div>
+        <textarea id="ck-trace" spellcheck="false" aria-label="Written solution, one step per line"></textarea>
+        <div class="buttons">
+          <button type="button" class="primary" id="ck-run">Check</button>
+          <button type="button" id="ck-flawed">Another flawed solution</button>
+          <button type="button" id="ck-ref">Show a valid solution</button>
+          <button type="button" id="ck-new">New problem</button>
+        </div>
+        <div id="ck-result" aria-live="polite"></div>
+      </div>
+
+      <div class="tool" id="tool-gap">
+        <h3>2. How big is the gap for a given reasoner?</h3>
+        <p>Set how often a simulated reasoner slips, how often it quietly gets back on track, and how often it answers from recall. 4,000 problems are solved on every change.</p>
+        <div class="sliders">
+          <label>Slip rate per step <output id="gap-slip-v"></output><input id="gap-slip" type="range" min="0" max="8" step="0.5" value="2"></label>
+          <label>Back on track after an error <output id="gap-fix-v"></output><input id="gap-fix" type="range" min="0" max="80" step="5" value="15"></label>
+          <label>Answers from recall <output id="gap-shortcut-v"></output><input id="gap-shortcut" type="range" min="0" max="40" step="1" value="15"></label>
+          <label>Answer format <select id="gap-family"><option value="mix" selected>mixed</option><option value="exact">exact value</option><option value="last_digit">last digit only</option><option value="choice">multiple choice</option></select></label>
+        </div>
+        <div class="stats" id="gap-out" aria-live="polite"></div>
+        <svg id="gap-chart" role="img" aria-label="Accuracy and correct-with-valid-reasoning by number of steps"></svg>
+      </div>
+
+      <div class="tool" id="tool-planner">
+        <h3>3. Plan an expert audit</h3>
+        <p>Run three verifiers over the correct answers and group them by how many verifiers flagged each one. Enter the group sizes and a guess of the invalid share in each; the planner finds the smallest stratified audit that meets your margin of error. The defaults come from the study's realistic-verifier setting for the <em>recall</em> reasoner.</p>
+        <div class="strata">
+          <span></span><span class="h">0 flags</span><span class="h">1 flag</span><span class="h">2 flags</span><span class="h">3 flags</span>
+          <span class="r">Correct answers</span><input id="pl-n0" type="number" min="0"><input id="pl-n1" type="number" min="0"><input id="pl-n2" type="number" min="0"><input id="pl-n3" type="number" min="0">
+          <span class="r">Invalid, guess %</span><input id="pl-p0" type="number" min="0" max="100"><input id="pl-p1" type="number" min="0" max="100"><input id="pl-p2" type="number" min="0" max="100"><input id="pl-p3" type="number" min="0" max="100">
+        </div>
+        <label>Margin of error (95%) <output id="pl-margin-v"></output><input id="pl-margin" type="range" min="1" max="6" step="0.5" value="3"></label>
+        <div id="pl-out" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="results">
+    <h2>Results</h2>
+    {{results_intro_html}}
+    <figure class="figure">
+      <img src="figures/fig2_mechanisms.png" alt="Stacked bars showing, for each simulated reasoner, the share of correct answers that rest on invalid reasoning, split into compensation, chance and rationalization." width="1376" height="528" loading="lazy">
+      <figcaption><b>Figure 2.</b> How correct answers come to rest on invalid reasoning, by reasoner.</figcaption>
+    </figure>
+  </section>
+  <section class="wide">
+    <figure class="figure">
+      <img src="figures/fig3_estimators.png" alt="Dot plots of the bias and the 95 percent interval coverage of nine estimators of the invalid share, under independent and under realistic, correlated verifiers. The latent class model is unbiased in the first case and biased low in the second; the audits are unbiased in both." width="1840" height="1216" loading="lazy">
+      <figcaption><b>Figure 3.</b> Bias and coverage of nine estimators under independent verifiers (top) and realistic verifiers that share blind spots (bottom). Accuracy-only evaluation, with bias equal to minus the invalid share, is omitted. Monte Carlo standard errors are at most 0.11 pp for bias and 1.6 points for coverage.</figcaption>
+    </figure>
+  </section>
+  <section class="wrap">
+    <h3>Realistic verifiers: bias, coverage and interval width</h3>
+    <p class="sans" style="color:var(--ink-2);font-size:.86rem">Two-phase intervals are conservative: at 150 audits they are wider than the estimator's actual error requires, so true precision is better than the widths shown. Details in the paper, section 6.4.</p>
+    {{table_realistic}}
+    <figure class="figure">
+      <img src="figures/fig4_audit_budget.png" alt="Line charts of mean 95 percent interval width against the number of audited answers for a simple random audit, a proportional two-phase audit and a model-guided two-phase audit." width="1760" height="576" loading="lazy">
+      <figcaption><b>Figure 4.</b> What an audit buys: mean width of the 95% interval against the number of answers an expert checks.</figcaption>
+    </figure>
+
+    <h2>Recommendations</h2>
+    {{recommendations_html}}
+
+    <div class="cta">
+      <p><strong>Running an evaluation?</strong> The toolkit is open source. For help designing a reasoning audit for your own benchmark, see the <a href="brief.html">one-page brief for evaluation teams</a>.</p>
+    </div>
+
+    <h2>Method in brief</h2>
+    <ul>
+      <li><b>Exact ground truth.</b> Procedurally generated multi-step problems in three answer formats, solved by simulated reasoners with known error processes (slips, copy errors, wrong operands, silent corrections, recall), so every invalid chain is known.</li>
+      <li><b>An exact step checker</b> that parses each written line over the rationals and tests its arithmetic, its grounding in the problem and the answer's consistency with the last line.</li>
+      <li><b>Three estimator families:</b> verifiers taken at face value; misclassification corrections and latent class (Dawid–Skene) models that need no labels; and two-phase designs that audit a small stratified sample of answers, allocated by the verifiers' flags.</li>
+    </ul>
+
+    <h2>Reproduce</h2>
+<pre><code>git clone {{repo_url}}
+cd reasoning-reliability
+pip install -e ".[test]"
+pytest
+python experiments/run_study.py --reps {{reps}} --workers 8</code></pre>
+
+    <h2>Cite</h2>
+<pre><code>@techreport{odhiambo2026reasoning,
+  author      = {Odhiambo, Victor},
+  title       = {Right answer, wrong reasoning: estimating how often correct
+                 answers rest on invalid reasoning, with imperfect verifiers
+                 and a small expert audit},
+  institution = {AderoVick working papers},
+  year        = {2026},
+  url         = {{{base_url}}}
+}</code></pre>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    © 2026 <a href="https://aderovick.github.io/portfolio/">Victor Odhiambo</a>. Text CC BY 4.0, code MIT. · <a href="{{repo_url}}">Source</a> · <a href="https://www.linkedin.com/in/victor-odhiambo-b35946183">LinkedIn</a> · <a href="https://www.researchgate.net/profile/Victor-Odhiambo-Adero">ResearchGate</a>
+  </div>
+</footer>
+<script src="assets/demo.js"></script>
+</body>
+</html>

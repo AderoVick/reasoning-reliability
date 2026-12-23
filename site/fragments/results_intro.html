@@ -1,0 +1,7 @@
+<p>Three simulated reasoners answered {{acc_careful}}, {{acc_recall}} and {{acc_sloppy}} of problems correctly. Of those correct answers, {{theta_careful}}, {{theta_recall}} and {{theta_sloppy}} rested on invalid reasoning. For the careful and sloppy reasoners most of these were errors that cancelled out. For the recall-prone reasoner almost half were recalled answers with the working altered to fit.</p>
+<p>Ten estimators were then compared over {{reps}} evaluation sets per setting:</p>
+<ul>
+  <li><b>Verifier scores at face value</b> were biased in directions that depend on the model. A judge-style verifier scored the careful reasoner at {{judge_est_careful}} (true {{truth_careful}}) and the sloppy one at {{judge_est_sloppy}} (true {{truth_sloppy}}). It made one look {{judge_ratio}} times as error-prone as the other; the true ratio is {{true_ratio}}.</li>
+  <li><b>A latent class model</b> was nearly exact when verifier errors were independent. When the verifiers shared blind spots it understated the invalid share by {{lc_rel_min}}–{{lc_rel_max}} of its value, and its intervals covered the truth in only {{cov_latent_class_real_sloppy}} of replicates for the sloppy reasoner.</li>
+  <li><b>A two-phase audit</b> of 150 answers was unbiased everywhere, with intervals {{width_ratio_min}}–{{width_ratio_max}} times narrower than a random audit of the same size.</li>
+</ul>

@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stepaudit"
+version = "1.0.0"
+description = "Measure how often AI reasoning is wrong when the final answer is right: exact step checking, imperfect verifiers and audit designs"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Victor Odhiambo" }]
+keywords = ["AI evaluation", "chain of thought", "process supervision", "latent class models", "two-phase sampling"]
+dependencies = [
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "pandas>=2.1",
+  "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+site = ["markdown>=3.5", "pypdf>=4"]
+
+[project.urls]
+Homepage = "https://aderovick.github.io/reasoning-reliability/"
+Source = "https://github.com/AderoVick/reasoning-reliability"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"

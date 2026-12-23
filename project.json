@@ -1,0 +1,10 @@
+{
+  "title": "Right Answer, Wrong Reasoning",
+  "summary": "How often do AI models reach correct answers through invalid reasoning? An exact step checker, imperfect verifiers and a small two-phase expert audit that estimates the share without bias.",
+  "category": "Research",
+  "websiteUrl": "https://aderovick.github.io/reasoning-reliability/",
+  "appUrl": "",
+  "status": "Working paper",
+  "featured": true,
+  "topics": ["AI Evaluation", "Reasoning Reliability", "Latent Class Models", "Survey Sampling", "Python"]
+}

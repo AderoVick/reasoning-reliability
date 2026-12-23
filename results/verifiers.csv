@@ -1,0 +1,10 @@
+profile,verifier,sensitivity,false_alarm
+careful,checker,0.725444,0.0197286
+careful,judge,0.733865,0.0746851
+careful,resolver,0.785407,0.0530474
+recall,checker,0.749361,0.0195405
+recall,judge,0.770654,0.0736364
+recall,resolver,0.832884,0.0520733
+sloppy,checker,0.750125,0.0196174
+sloppy,judge,0.74586,0.0724059
+sloppy,resolver,0.770108,0.0502273
