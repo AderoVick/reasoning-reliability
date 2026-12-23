@@ -15,6 +15,7 @@
   <meta name="citation_author" content="Odhiambo, Victor">
   <meta name="citation_publication_date" content="2026/12/23">
   <meta name="citation_technical_report_institution" content="AderoVick working papers">
+  <meta name="citation_doi" content="10.5281/zenodo.25578292">
   <meta name="citation_language" content="en">
   <meta name="citation_abstract_html_url" content="https://aderovick.github.io/reasoning-reliability/">
   <meta name="citation_fulltext_html_url" content="https://aderovick.github.io/reasoning-reliability/paper.html">
@@ -26,6 +27,9 @@
   {
     "@context": "https://schema.org",
     "@type": "ScholarlyArticle",
+    "identifier": {"@type": "PropertyValue", "propertyID": "DOI", "value": "10.5281/zenodo.25578292"},
+    "sameAs": "https://zenodo.org/records/25578292",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
     "@id": "https://aderovick.github.io/reasoning-reliability/#paper",
     "headline": "Right answer, wrong reasoning: estimating how often correct answers rest on invalid reasoning, with imperfect verifiers and a small expert audit",
     "author": {"@type": "Person", "@id": "https://aderovick.github.io/portfolio/#victor", "name": "Victor Odhiambo", "url": "https://aderovick.github.io/portfolio/"},
@@ -49,7 +53,7 @@
 <main class="wrap">
   <article class="paper-body">
 <h1 id="right-answer-wrong-reasoning-estimating-how-often-correct-answers-rest-on-invalid-reasoning-with-imperfect-verifiers-and-a-small-expert-audit">Right answer, wrong reasoning: estimating how often correct answers rest on invalid reasoning, with imperfect verifiers and a small expert audit</h1>
-<p><strong>Victor Odhiambo</strong>, independent statistician, Nanyuki, Kenya · Working paper, 23 December 2026 · Code and data: <a href="https://github.com/AderoVick/reasoning-reliability">https://github.com/AderoVick/reasoning-reliability</a></p>
+<p><strong>Victor Odhiambo</strong>, independent statistician, Nanyuki, Kenya · Working paper, 23 December 2026 · <a href="https://doi.org/10.5281/zenodo.25578292">DOI 10.5281/zenodo.25578292</a> · <a href="https://github.com/AderoVick/reasoning-reliability">Code and data</a></p>
 <h2 id="abstract">Abstract</h2>
 <p>Benchmarks score final answers, but a correct answer can rest on invalid reasoning: errors that cancel out, a wrong chain that lands on the right option, or a recalled answer with a chain bent to fit. I treat the share of correct answers that rest on invalid reasoning, \(\theta\), as a quantity to be estimated. Imperfect verifiers act as noisy diagnostic tests, and an expert who can check only a few answers is the reference standard. The study uses procedurally generated problems, simulated reasoners whose every error is known, an exact step checker and three simulated verifiers. A Monte Carlo study with 1,000 replicates per setting compares ten estimators. For three reasoners with accuracy between 83% and 93%, \(\theta\) ranged from 6.4% to 25.6% and grew three- to fourfold from three-step to eight-step problems. Verifier flag rates taken at face value were biased in directions that depended on the reasoner. A judge-style verifier put the careful reasoner at 11.6% (true 6.3%) and the sloppy one at 24.5% (true 25.6%), halving the true difference between them. A latent class model of three verifiers was unbiased when their errors were independent. With modest shared blind spots (correlations of 0.07–0.13 among invalid answers), it underestimated \(\theta\) by 8–10% of its value, and its 95% intervals covered the truth in only 42% of replicates for the sloppy reasoner. With three verifiers the model is saturated, so the data cannot reveal the problem. A two-phase audit avoids it. The design stratifies correct answers by the number of verifier flags and allocates the expert's checks across strata. It was unbiased in every setting, and with 100 audited answers it was more accurate than a simple random audit of 400. I recommend reporting \(\theta\) beside accuracy, estimated by a two-phase audit, and using verifiers to guide the audit rather than to replace it.</p>
 <p><strong>Keywords:</strong> AI evaluation; chain of thought; process supervision; latent class models; misclassification; two-phase sampling; Neyman allocation.</p>
@@ -515,8 +519,8 @@ Because the strata are known for every correct answer, \(\hat\theta_{TP}\) is de
 <p>Dependence between verifiers is modelled through particular shared blind spots. Real verifiers may be more or less dependent. The latent class bias grows with dependence, and the audit's validity does not depend on it.</p>
 <p>The two-phase interval is conservative, especially below 100 audits, and the minimum of two audits per stratum is a practical choice rather than an optimised one. The target is the realised share in a finite evaluation set of 2,000 problems; inference to a wider population of problems would add between-set variance.</p>
 <h2 id="9-reproducibility">9. Reproducibility</h2>
-<p>Everything is in the repository at <a href="https://github.com/AderoVick/reasoning-reliability">https://github.com/AderoVick/reasoning-reliability</a> under the MIT licence:</p>
-<pre><code class="language-bash">pip install -e &quot;.[test]&quot;
+<p>The code is available under MIT, and the text and figures under CC BY 4.0. To reproduce the study, use the repository at <a href="https://github.com/AderoVick/reasoning-reliability">https://github.com/AderoVick/reasoning-reliability</a>.</p>
+<pre><code class="language-bash">pip install -e &quot;.[test,site]&quot;
 pytest
 python experiments/run_study.py --reps 1000 --budget-reps 500 --describe 300000 --workers 10
 python experiments/build_site.py

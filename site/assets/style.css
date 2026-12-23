@@ -175,7 +175,10 @@ article.paper-body table { display: block; overflow-x: auto; }
 mjx-container { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
 
 /* Print and PDF (experiments/build_pdf.py prints paper.html this way) */
-@page { margin: 18mm 16mm; }
+@page {
+  margin: 18mm 16mm;
+  @bottom-center { content: counter(page); font: 9pt Georgia, serif; color: #555; }
+}
 @media print {
   :root { --bg: #fff; --surface: #fff; --ink: #111; --ink-2: #444; --line: #cfcfcf; --accent: #174f8f; --chip: #f3f3f3; color-scheme: light; }
   body { font-size: 10.5pt; line-height: 1.55; }
@@ -183,6 +186,8 @@ mjx-container { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
   .wrap, .wide { width: 100%; }
   a { color: inherit; }
   article.paper-body h1 { margin-top: 0; }
+  article.paper-body #references { break-before: page; margin-top: 0; }
+  article.paper-body #references ~ p { break-inside: avoid; margin: 0 0 1.2rem; padding-left: 1.5rem; text-indent: -1.5rem; }
   article.paper-body img, .figure img { border: 0; padding: 0; }
   h2, h3 { break-after: avoid; }
   img, table, pre, figure, mjx-container[display="true"] { break-inside: avoid; }

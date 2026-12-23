@@ -6,6 +6,7 @@
 
 Working paper, open-source toolkit (`stepaudit`) and live demo by [Victor Odhiambo](https://aderovick.github.io/portfolio/).
 
+* Working paper DOI: [10.5281/zenodo.25578292](https://doi.org/10.5281/zenodo.25578292)
 * Website and demo: <https://aderovick.github.io/reasoning-reliability/>
 * Paper: [HTML](https://aderovick.github.io/reasoning-reliability/paper.html) · [PDF](https://aderovick.github.io/reasoning-reliability/paper.pdf) · [source](paper/paper.md)
 * Brief for evaluation teams: <https://aderovick.github.io/reasoning-reliability/brief.html>
@@ -89,6 +90,7 @@ The problems, reasoners and verifiers are simulated so that the truth is known e
                  and a small expert audit},
   institution = {AderoVick working papers},
   year        = {2026},
+  doi         = {10.5281/zenodo.25578292},
   url         = {https://aderovick.github.io/reasoning-reliability/}
 }
 ```

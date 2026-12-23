@@ -11,6 +11,8 @@ repository-code: "https://github.com/AderoVick/reasoning-reliability"
 url: "https://aderovick.github.io/reasoning-reliability/"
 preferred-citation:
   type: report
+  doi: "10.5281/zenodo.25578292"
+  license: CC-BY-4.0
   title: "Right answer, wrong reasoning: estimating how often correct answers rest on invalid reasoning, with imperfect verifiers and a small expert audit"
   authors:
     - family-names: Odhiambo

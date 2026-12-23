@@ -6,7 +6,7 @@ date: 23 December 2026
 
 # Right answer, wrong reasoning: estimating how often correct answers rest on invalid reasoning, with imperfect verifiers and a small expert audit
 
-**Victor Odhiambo**, independent statistician, Nanyuki, Kenya · Working paper, 23 December 2026 · Code and data: <https://github.com/AderoVick/reasoning-reliability>
+**Victor Odhiambo**, independent statistician, Nanyuki, Kenya · Working paper, 23 December 2026 · [DOI 10.5281/zenodo.25578292](https://doi.org/10.5281/zenodo.25578292) · [Code and data](https://github.com/AderoVick/reasoning-reliability)
 
 ## Abstract
 
@@ -228,10 +228,10 @@ The two-phase interval is conservative, especially below 100 audits, and the min
 
 ## 9. Reproducibility
 
-Everything is in the repository at <https://github.com/AderoVick/reasoning-reliability> under the MIT licence:
+The code is available under MIT, and the text and figures under CC BY 4.0. To reproduce the study, use the repository at <https://github.com/AderoVick/reasoning-reliability>.
 
 ```bash
-pip install -e ".[test]"
+pip install -e ".[test,site]"
 pytest
 python experiments/run_study.py --reps 1000 --budget-reps 500 --describe 300000 --workers 10
 python experiments/build_site.py
